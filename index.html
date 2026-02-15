@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Happy Birthday 🎂</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --shadow: rgba(0,0,0,.55);
+      --glass: rgba(255,255,255,.12);
+      --glassBorder: rgba(255,255,255,.20);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: "Quicksand", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body { overflow: hidden; }
+
+    /* Background image (LOCAL FILE: bg.jpg) */
+    .bg {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,215,120,.22), transparent 45%),
+        radial-gradient(circle at 75% 70%, rgba(140,180,255,.18), transparent 52%),
+        linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.78)),
+        url("bg.jpg");
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.06);
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .vignette {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, transparent 58%, rgba(0,0,0,.70) 100%);
+      pointer-events: none;
+    }
+
+    .grain {
+      position: fixed; inset: -20%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      opacity: .26;
+      mix-blend-mode: overlay;
+      animation: drift 10s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes drift {
+      0% { transform: translate3d(0,0,0); }
+      100% { transform: translate3d(-4%, 3%, 0); }
+    }
+
+    /* iPhone-safe layout */
+    .stage {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding:
+        calc(14px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(18px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
+      z-index: 5;
+    }
+
+    canvas {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .card {
+      width: min(560px, 92vw);
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--glassBorder);
+      box-shadow: 0 20px 70px var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 22px 18px 18px;
+      text-align: center;
+
+      /* Never clip on phones */
+      max-height: calc(100svh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Start overlay: gift */
+    .overlay {
+      position: fixed; inset: 0;
+      z-index: 10;
+      display: grid; place-items: center;
+      background: rgba(0,0,0,.54);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .giftBtn {
+      display: grid;
+      place-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 18px 18px 16px;
+      border-radius: 26px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 20px 70px rgba(0,0,0,.55);
+      width: min(420px, 86vw);
+      touch-action: manipulation;
+    }
+    .giftEmoji {
+      font-size: clamp(64px, 18vw, 110px);
+      animation: floaty 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 16px 30px rgba(0,0,0,.45));
+    }
+    @keyframes floaty { 50% { transform: translateY(-6px) scale(1.02); } }
+    .openText {
+      font-weight: 900;
+      font-size: clamp(18px, 5.2vw, 26px);
+      text-shadow: 0 14px 40px rgba(0,0,0,.55);
+    }
+    .soundText {
+      font-weight: 700;
+      font-size: clamp(13px, 4vw, 16px);
+      opacity: .92;
+      text-shadow: 0 14px 40px rgba(0,0,0,.55);
+    }
+
+    /* Reveal */
+    .reveal { display: none; }
+    .reveal.active {
+      display: block;
+      animation: in 900ms ease forwards;
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    @keyframes in { to { transform: translateY(0); opacity: 1; } }
+
+    .titleWrap { position: relative; padding: 4px 0 6px; }
+    .title {
+      position: relative;
+      margin: 0;
+      font-size: clamp(28px, 7.8vw, 46px);
+      line-height: 1.08;
+      text-shadow: 0 14px 40px rgba(0,0,0,.55);
+      font-weight: 900;
+    }
+    .name {
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+      letter-spacing: .01em;
+      background: linear-gradient(90deg, rgba(255,240,190,.96), rgba(200,220,255,.96));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+      transform: translateY(1px);
+    }
+
+    .subtext {
+      margin: 10px 0 14px;
+      font-size: clamp(14px, 4.25vw, 18px);
+      line-height: 1.55;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 700ms ease, transform 700ms ease;
+      text-shadow: 0 10px 25px rgba(0,0,0,.45);
+    }
+    .subtext.show {
+      opacity: .96;
+      transform: translateY(0);
+    }
+
+    /* Candle-only (centered) */
+    .candleArea{
+      display: grid;
+      place-items: center;
+      margin: 12px 0 6px;
+      height: clamp(160px, 30vh, 230px);
+    }
+    .candle {
+      width: 22px; height: 90px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.60));
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      position: relative;
+    }
+    .wick {
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      transform: translateX(-50%);
+      width: 3px; height: 12px;
+      background: rgba(30,30,30,.9);
+      border-radius: 3px;
+    }
+    .flame {
+      position: absolute;
+      left: 50%;
+      top: -34px;
+      transform: translateX(-50%);
+      width: 24px; height: 36px;
+      background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.95), rgba(255,210,90,.95) 35%, rgba(255,120,40,.35) 70%, transparent 72%);
+      border-radius: 50% 50% 55% 55%;
+      filter: drop-shadow(0 14px 22px rgba(255,200,90,.35));
+      animation: flicker 180ms infinite alternate;
+      display: block;
+    }
+    .flame.off { display: none; }
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      to   { transform: translateX(-50%) scale(1.06) rotate(2deg); }
+    }
+
+    .btnRow { margin-top: 12px; display: grid; place-items: center; gap: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.20);
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      user-select: none;
+      min-width: 210px;
+      touch-action: manipulation;
+    }
+    .pill:active { transform: translateY(1px); }
+    .pill.disabled { opacity: .55; pointer-events: none; }
+
+    @media (max-width: 420px) {
+      .card { padding: 18px 14px 16px; border-radius: 22px; }
+      .candleArea { height: clamp(150px, 28vh, 210px); margin-top: 10px; }
+      .candle { height: 82px; width: 20px; }
+      .flame { top: -30px; width: 22px; height: 34px; }
+      .pill { min-width: 190px; font-size: 15px; padding: 13px 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <canvas id="fx"></canvas>
+
+  <div class="stage">
+    <div class="card reveal" id="revealCard">
+      <div class="titleWrap">
+        <h1 class="title">Happy birthday, <span class="name">Khuslee!</span> 🎉</h1>
+      </div>
+
+      <p class="subtext" id="wishMessage">
+        I wish you all the happiness in the world. ✨<br>
+        You’ll always have a place in my heart, love. Today and always... 💗
+      </p>
+
+      <div class="candleArea" aria-label="candle">
+        <div class="candle">
+          <div class="wick"></div>
+          <div class="flame" id="flame"></div>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <div class="pill disabled" id="wishBtn">Make a wish ✨</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="giftBtn" id="giftBtn">
+      <div class="giftEmoji">🎁</div>
+      <div class="openText">Open the box</div>
+      <div class="soundText">🔊 Turn on sound</div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * Confetti FX
+     ***********************/
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+
+    function resize(){
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const pieces = [];
+    const colors = ["#ffd166","#06d6a0","#4ea8de","#c77dff","#ff4d6d","#ffffff"];
+    const rand = (a,b)=>Math.random()*(b-a)+a;
+
+    function burst(x, y, count=170, power=1){
+      for(let i=0;i<count;i++){
+        const speed = rand(3, 11) * power;
+        const angle = rand(-Math.PI, 0);
+        pieces.push({
+          x, y,
+          vx: Math.cos(angle)*speed + rand(-1.2,1.2),
+          vy: Math.sin(angle)*speed + rand(-0.9,0.7),
+          g: rand(0.06,0.12),
+          w: rand(6,12),
+          h: rand(8,16),
+          rot: rand(0, Math.PI*2),
+          vr: rand(-0.18,0.18),
+          life: rand(150, 260),
+          color: colors[(Math.random()*colors.length)|0],
+          alpha: 1
+        });
+      }
+    }
+
+    function fxLoop(){
+      // retina-safe clear
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for(let i=pieces.length-1;i>=0;i--){
+        const p = pieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.rot += p.vr;
+        p.life -= 1;
+        p.alpha = Math.max(0, Math.min(1, p.life/90));
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+
+        if (p.life<=0 || p.y>window.innerHeight+40) pieces.splice(i,1);
+      }
+      requestAnimationFrame(fxLoop);
+    }
+    fxLoop();
+
+    /***********************
+     * Happy Birthday melody (WebAudio) - plays ONCE
+     ***********************/
+    let audioCtx = null;
+
+    const NOTE = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00,
+      A4: 440.00, Bb4: 466.16, C5: 523.25
+    };
+
+    const song = [
+      [NOTE.C4, 1], [NOTE.C4, 1], [NOTE.D4, 2], [NOTE.C4, 2], [NOTE.F4, 2], [NOTE.E4, 4],
+      [NOTE.C4, 1], [NOTE.C4, 1], [NOTE.D4, 2], [NOTE.C4, 2], [NOTE.G4, 2], [NOTE.F4, 4],
+      [NOTE.C4, 1], [NOTE.C4, 1], [NOTE.C5, 2], [NOTE.A4, 2], [NOTE.F4, 2], [NOTE.E4, 2], [NOTE.D4, 4],
+      [NOTE.Bb4, 1], [NOTE.Bb4, 1], [NOTE.A4, 2], [NOTE.F4, 2], [NOTE.G4, 2], [NOTE.F4, 4],
+    ];
+
+    function playTone(freq, startTime, duration, outGain, type="sine", peak=0.20){
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.exponentialRampToValueAtTime(peak, startTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(g);
+      g.connect(outGain);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+    }
+
+    function playSongOnce(){
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+
+      const master = audioCtx.createGain();
+      master.gain.value = 0.9;
+      master.connect(audioCtx.destination);
+
+      const lead = audioCtx.createGain(); lead.gain.value = 1.0; lead.connect(master);
+      const bell = audioCtx.createGain(); bell.gain.value = 0.25; bell.connect(master);
+
+      const tempo = 122;
+      const beat = 60/tempo;
+      let t = audioCtx.currentTime + 0.06;
+
+      song.forEach(([f,b])=>{
+        const d = b*beat;
+        playTone(f, t, d*0.95, lead, "sine", 0.22);
+        playTone(f*2, t+0.01, Math.min(0.12, d*0.33), bell, "triangle", 0.12);
+        t += d*1.02;
+      });
+
+      return (t - audioCtx.currentTime) + 0.25; // seconds
+    }
+
+    function stopMusic(){
+      if (audioCtx && audioCtx.state !== "closed") {
+        try { audioCtx.close(); } catch(e) {}
+      }
+      audioCtx = null;
+    }
+
+    /***********************
+     * Flow
+     ***********************/
+    const overlay = document.getElementById("overlay");
+    const giftBtn = document.getElementById("giftBtn");
+    const revealCard = document.getElementById("revealCard");
+    const flame = document.getElementById("flame");
+    const wishBtn = document.getElementById("wishBtn");
+    const wishMessage = document.getElementById("wishMessage");
+
+    let readyToWish = false;
+    let wished = false;
+
+    async function start(){
+      overlay.style.display = "none";
+      revealCard.classList.add("active");
+
+      // Must be inside user gesture for iOS
+      try{
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        await audioCtx.resume();
+      }catch(e){}
+
+      // cute burst when opened 🎁
+      burst(window.innerWidth/2, window.innerHeight*0.45, 140, 0.95);
+
+      const dur = playSongOnce();
+
+      // enable wishing only after the song finishes
+      setTimeout(()=>{
+        readyToWish = true;
+        wishBtn.classList.remove("disabled");
+        wishBtn.textContent = "Blow the candle 💨";
+        burst(window.innerWidth/2, window.innerHeight*0.42, 90, 0.8);
+      }, dur * 1000);
+    }
+
+    giftBtn.addEventListener("click", start, { once: true });
+
+    wishBtn.addEventListener("click", ()=>{
+      if (!readyToWish || wished) return;
+      wished = true;
+
+      // blow out candle 💨
+      flame.classList.add("off");
+
+      // big celebration 🎉
+      burst(window.innerWidth/2, window.innerHeight*0.58, 280, 1.15);
+      setTimeout(()=>burst(window.innerWidth*0.35, window.innerHeight*0.52, 170, 1.0), 160);
+      setTimeout(()=>burst(window.innerWidth*0.65, window.innerHeight*0.52, 170, 1.0), 220);
+
+      // show message after blow-out 💗
+      setTimeout(()=>wishMessage.classList.add("show"), 420);
+
+      wishBtn.classList.add("disabled");
+      wishBtn.textContent = "🤍";
+
+      // stop audio shortly after
+      setTimeout(stopMusic, 900);
+    });
+  </script>
+</body>
+</html>
